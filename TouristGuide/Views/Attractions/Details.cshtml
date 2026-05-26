@@ -1,0 +1,61 @@
+@model TouristGuide.Models.Attraction
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+@functions {
+    private string ResolveImageUrl(string? url, string fallbackAppRelative)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return Url.Content(fallbackAppRelative);
+
+        url = url.Trim();
+
+        if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return url;
+
+        if (url.StartsWith("~/", StringComparison.Ordinal))
+            return Url.Content(url);
+
+        if (url.StartsWith("/", StringComparison.Ordinal))
+            return Url.Content("~" + url);
+
+        return Url.Content("~/" + url.TrimStart('/'));
+    }
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Cities" asp-action="Index">Города</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Cities" asp-action="Details" asp-route-id="@Model.CityId">@Model.City.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <img src="@ResolveImageUrl(Model.PhotoImageUrl, "~/images/attraction-placeholder.svg")" class="img-fluid rounded shadow-sm w-100 object-fit-cover" alt="@Model.Name" style="max-height: 480px;" />
+    </div>
+    <div class="col-lg-5">
+        <h1 class="h2">@Model.Name</h1>
+        <p class="text-muted">@Model.City.Name</p>
+        @if (!string.IsNullOrWhiteSpace(Model.OpeningHours))
+        {
+            <p><strong>Часы работы:</strong> @Model.OpeningHours</p>
+        }
+        @if (Model.AdmissionCost is decimal cost)
+        {
+            <p><strong>Стоимость посещения:</strong> @cost.ToString("N0") ₽</p>
+        }
+        else
+        {
+            <p><strong>Стоимость посещения:</strong> бесплатно / по месту</p>
+        }
+    </div>
+</div>
+
+<section class="mt-4">
+    <h2 class="h4">История</h2>
+    <p class="lh-lg">@Model.History</p>
+</section>
